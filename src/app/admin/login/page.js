@@ -1,33 +1,73 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
+import Turnstile from "@/components/ui/Turnstile";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  const turnstileRef = useRef(null);
   const router = useRouter();
   const supabase = createClient();
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError(null);
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    if (!turnstileToken) {
+      setError("Silakan selesaikan verifikasi Cloudflare Turnstile terlebih dahulu.");
+      return;
+    }
 
-    if (error) {
-      setError(error.message);
+    setLoading(true);
+
+    try {
+      // 1. Verifikasi token Turnstile di backend
+      const verifyRes = await fetch("/api/auth/verify-turnstile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: turnstileToken }),
+      });
+
+      const verifyData = await verifyRes.json();
+
+      if (!verifyRes.ok || !verifyData.success) {
+        setError(verifyData.error || "Verifikasi keamanan Turnstile gagal. Silakan coba lagi.");
+        setTurnstileToken("");
+        turnstileRef.current?.reset();
+        setLoading(false);
+        return;
+      }
+
+      // 2. Lakukan login ke Supabase
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+        options: {
+          captchaToken: turnstileToken,
+        },
+      });
+
+      if (authError) {
+        setError(authError.message);
+        setTurnstileToken("");
+        turnstileRef.current?.reset();
+        setLoading(false);
+      } else {
+        // Refresh router agar middleware mengecek ulang sesi
+        router.refresh();
+        router.push("/admin");
+      }
+    } catch (err) {
+      console.error("Login exception:", err);
+      setError("Terjadi kesalahan saat memproses login. Silakan coba lagi.");
+      setTurnstileToken("");
+      turnstileRef.current?.reset();
       setLoading(false);
-    } else {
-      // Refresh the router so middleware runs again
-      router.refresh();
-      router.push("/admin");
     }
   };
 
@@ -87,10 +127,29 @@ export default function LoginPage() {
               />
             </div>
 
+            {/* Cloudflare Turnstile Verification */}
+            <div className="flex flex-col items-center justify-center my-1">
+              <Turnstile
+                ref={turnstileRef}
+                onSuccess={(token) => {
+                  setTurnstileToken(token);
+                  setError(null);
+                }}
+                onError={() => {
+                  setTurnstileToken("");
+                  setError("Verifikasi Cloudflare Turnstile mengalami kendala. Silakan coba lagi.");
+                }}
+                onExpire={() => {
+                  setTurnstileToken("");
+                  setError("Verifikasi Cloudflare Turnstile kedaluwarsa. Silakan centang ulang.");
+                }}
+              />
+            </div>
+
             <button
               type="submit"
               disabled={loading}
-              className="mt-4 bg-navy text-beige font-bold py-4 rounded-xl hover:bg-navy-light hover:-translate-y-1 transition-all disabled:opacity-50 disabled:hover:bg-navy disabled:hover:translate-y-0 disabled:cursor-not-allowed shadow-lg hover:shadow-navy/20"
+              className="mt-2 bg-navy text-beige font-bold py-4 rounded-xl hover:bg-navy-light hover:-translate-y-1 transition-all disabled:opacity-50 disabled:hover:bg-navy disabled:hover:translate-y-0 disabled:cursor-not-allowed shadow-lg hover:shadow-navy/20 cursor-pointer"
             >
               {loading ? "Authenticating..." : "Login to Dashboard"}
             </button>
