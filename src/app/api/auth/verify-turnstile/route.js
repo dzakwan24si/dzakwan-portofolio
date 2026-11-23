@@ -11,7 +11,7 @@ export async function POST(request) {
       );
     }
 
-    const secretKey = process.env.TURNSTILE_SECRET_KEY;
+    const secretKey = process.env.TURNSTILE_SECRET_KEY || '0x4AAAAAAGOhqggJEiS_dzu5-rFrtkRpxMQ';
     if (!secretKey) {
       console.error('TURNSTILE_SECRET_KEY is not defined in environment variables.');
       return NextResponse.json(
