@@ -8,6 +8,7 @@ import Awards from "@/components/sections/Awards";
 import Trainings from "@/components/sections/Trainings";
 import Footer from "@/components/sections/Footer";
 import { createClient } from "@/utils/supabase/server";
+import { getActiveResumeUrl } from "@/utils/supabase/resume";
 
 export default async function Home() {
   const supabase = await createClient();
@@ -17,12 +18,14 @@ export default async function Home() {
     { data: projects },
     { data: experiences },
     { data: awards },
-    { data: gallery }
+    { data: gallery },
+    resumeUrl
   ] = await Promise.all([
     supabase.from('projects').select('*').order('id', { ascending: true }),
     supabase.from('experiences').select('*').order('id', { ascending: true }),
     supabase.from('awards').select('*').order('id', { ascending: true }),
-    supabase.from('gallery').select('*').order('id', { ascending: true })
+    supabase.from('gallery').select('*').order('id', { ascending: true }),
+    getActiveResumeUrl(supabase)
   ]);
 
   return (
@@ -37,10 +40,10 @@ export default async function Home() {
       <Hero />
       <WorkGallery projects={projects || []} />
       <Skills />
-      <About />
+      <About resumeUrl={resumeUrl} />
       <Awards awards={awards || []} gallery={gallery || []} />
       <Trainings experiences={experiences || []} />
-      <Footer />
+      <Footer resumeUrl={resumeUrl} />
     </main>
   );
 }

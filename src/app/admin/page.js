@@ -79,6 +79,7 @@ export default async function AdminDashboard() {
           <li><strong>Kelola Pengalaman:</strong> Perbarui riwayat magang, pelatihan, dan organisasi.</li>
           <li><strong>Kelola Penghargaan:</strong> Kelola sertifikat dan pencapaian Anda.</li>
           <li><strong>Kelola Galeri:</strong> Atur foto-foto yang akan muncul di *masonry layout* bagian Penghargaan.</li>
+          <li><strong>Kelola CV / Resume:</strong> Unggah dan perbarui file CV PDF yang ditautkan pada bagian About dan Footer.</li>
         </ul>
       </div>
 

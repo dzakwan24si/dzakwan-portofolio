@@ -3,8 +3,9 @@ import { motion } from "framer-motion";
 import { FiGithub, FiLinkedin, FiInstagram, FiMail, FiArrowUp } from "react-icons/fi";
 import { mockData } from "@/data/mockData";
 import { useLanguage } from "@/context/LanguageContext";
+import { DEFAULT_RESUME_URL } from "@/utils/supabase/resume";
 
-export default function Footer() {
+export default function Footer({ resumeUrl = DEFAULT_RESUME_URL }) {
   const { lang } = useLanguage();
   const currentData = mockData[lang];
   const { socials } = mockData;
@@ -48,7 +49,7 @@ export default function Footer() {
             </p>
             
             <a 
-              href="/files/Resume_M_Dzakwan_Syafiq_Programmer.pdf"
+              href={resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-3 bg-beige text-navy px-8 py-4 rounded-full font-bold text-sm tracking-widest hover:bg-white transition-colors hover-trigger"

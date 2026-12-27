@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { 
   FiHome, FiFolder, FiBriefcase, 
-  FiAward, FiImage, FiLogOut, 
+  FiAward, FiImage, FiFileText, FiLogOut, 
   FiMenu, FiX 
 } from "react-icons/fi";
 
@@ -15,6 +15,7 @@ const sidebarLinks = [
   { name: "Kelola Pengalaman", href: "/admin/experiences", icon: FiBriefcase },
   { name: "Kelola Penghargaan", href: "/admin/awards", icon: FiAward },
   { name: "Kelola Galeri", href: "/admin/gallery", icon: FiImage },
+  { name: "Kelola CV / Resume", href: "/admin/resume", icon: FiFileText },
 ];
 
 export default function AdminLayout({ children }) {

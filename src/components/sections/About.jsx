@@ -7,6 +7,7 @@ import { MdVerified } from "react-icons/md";
 import { FiCode, FiActivity, FiCpu } from "react-icons/fi";
 import { useLanguage } from "@/context/LanguageContext";
 import { createClient } from "@/utils/supabase/client";
+import { DEFAULT_RESUME_URL } from "@/utils/supabase/resume";
 
 const iconMap = {
   code: FiCode,
@@ -14,7 +15,7 @@ const iconMap = {
   learn: FiCpu,
 };
 
-export default function About() {
+export default function About({ resumeUrl = DEFAULT_RESUME_URL }) {
   const { lang } = useLanguage();
   const currentData = mockData[lang];
   const { profile } = currentData;
@@ -115,7 +116,7 @@ export default function About() {
 
           <p className="text-beige-dark text-sm md:text-[15px]">
             {lang === 'EN' ? 'Want to know more about my experience? ' : 'Ingin tahu lebih banyak tentang pengalaman saya? '}
-            <a href="/files/Resume_M_Dzakwan_Syafiq_Programmer.pdf" target="_blank" rel="noopener noreferrer" className="text-beige font-bold underline hover:text-white transition-colors">
+            <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className="text-beige font-bold underline hover:text-white transition-colors">
               {lang === 'EN' ? 'Download my resume' : 'Unduh resume saya'}
             </a>.
           </p>
